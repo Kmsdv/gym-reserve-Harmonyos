@@ -227,19 +227,19 @@ struct MyReservations {
         .alignItems(HorizontalAlign.Center)
       } else {
         List({ space: 10 }) {
-          ForEach(this.reservations, (item: Reservation) => {
+          Repeat<Reservation>(this.reservations).each((row: RepeatItem<Reservation>) => {
             ListItem() {
               Column() {
                 Row() {
-                  Text('🏟️ ' + (item.facility_name || '未知设施'))
+                  Text('🏟️ ' + (row.item.facility_name || '未知设施'))
                     .fontSize(18)
                     .fontWeight(FontWeight.Bold)
                   Blank()
-                  Text(this.getDisplayStatus(item))
+                  Text(this.getDisplayStatus(row.item))
                     .fontColor(Color.White)
                     .fontSize(12)
                     .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                    .backgroundColor(this.getStatusColor(this.getDisplayStatus(item)))
+                    .backgroundColor(this.getStatusColor(this.getDisplayStatus(row.item)))
                     .borderRadius(10)
                 }
                 .width('100%')
@@ -249,7 +249,7 @@ struct MyReservations {
                   Text('🕒 开始：')
                     .fontSize(14)
                     .fontColor(Color.Gray)
-                  Text(this.formatDate(item.start_time))
+                  Text(this.formatDate(row.item.start_time))
                     .fontSize(14)
                 }
                 .width('100%')
@@ -259,7 +259,7 @@ struct MyReservations {
                   Text('🕒 结束：')
                     .fontSize(14)
                     .fontColor(Color.Gray)
-                  Text(this.formatDate(item.end_time))
+                  Text(this.formatDate(row.item.end_time))
                     .fontSize(14)
                 }
                 .width('100%')
@@ -270,10 +270,12 @@ struct MyReservations {
               .borderRadius(10)
               .shadow({ radius: 2, color: '#1F000000', offsetY: 1 })
               .onClick(() => {
-                this.handleItemClick(item);
+                this.handleItemClick(row.item);
               })
             }
           })
+            .key((item: Reservation): string => item.reservation_id.toString())
+            .virtualScroll()
         }
         .width('100%')
         .layoutWeight(1)
